@@ -11,9 +11,9 @@
   "video_cohorts": {
     "sampled_videos": 20180,
     "full_feature_rows_before_representation_intersection": 18523,
-    "full_probing_rows": 18519,
-    "linguistic_feature_rows_before_representation_intersection": 10335,
-    "linguistic_probing_rows": 10331
+    "full_probing_rows": 18521,
+    "linguistic_feature_rows_before_representation_intersection": 10341,
+    "linguistic_probing_rows": 10339
   },
   "probing": {
     "outer_folds": 5,

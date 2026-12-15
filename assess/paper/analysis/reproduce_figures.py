@@ -23,23 +23,30 @@ except ImportError:  # Allow direct execution from a source checkout.
 DEFAULT_OUTPUT_DIR = GENERATED_DIR
 
 
-def reproduce(output_dir: Path = DEFAULT_OUTPUT_DIR) -> list[Path]:
-    """Generate coverage, audience, and appendix artifacts without raw data."""
+def reproduce(
+    output_dir: Path = DEFAULT_OUTPUT_DIR, results_dir: Path = PAPER_RESULTS_DIR
+) -> list[Path]:
+    """Generate coverage, audience, and appendix artifacts without raw data.
+
+    `results_dir` holds the aggregate tables; it defaults to the released
+    `paper/results/` and can point to a recomputed set with the same file names.
+    """
     output_dir = Path(output_dir)
+    results_dir = Path(results_dir)
     coverage_output = output_dir / "coverage"
     audience_output = output_dir / "audience_relevance"
     table_output = output_dir / "tables"
     paths: list[Path] = []
 
     _, combined_paths = plot_combined(
-        PAPER_RESULTS_DIR / "coverage_scores.csv",
+        results_dir / "coverage_scores.csv",
         coverage_output,
         feature_layout="mixed",
         sort_by="mean",
     )
     paths.extend(combined_paths)
     _, separate_paths = plot_combined(
-        PAPER_RESULTS_DIR / "coverage_scores.csv",
+        results_dir / "coverage_scores.csv",
         coverage_output,
         feature_layout="separate",
         sort_by="mean",
@@ -47,13 +54,13 @@ def reproduce(output_dir: Path = DEFAULT_OUTPUT_DIR) -> list[Path]:
     paths.extend(separate_paths)
     paths.extend(
         plot_overview(
-            PAPER_RESULTS_DIR / "coverage_scores.csv",
+            results_dir / "coverage_scores.csv",
             coverage_output,
         )
     )
     paths.extend(
         plot_audience(
-            PAPER_RESULTS_DIR / "audience_relevance_scores.csv",
+            results_dir / "audience_relevance_scores.csv",
             audience_output,
             label_modes=("audience", "coverage-gap", "none"),
             figure_layouts=("wide", "article"),
@@ -62,8 +69,8 @@ def reproduce(output_dir: Path = DEFAULT_OUTPUT_DIR) -> list[Path]:
         )
     )
     _, table_paths = build_table(
-        PAPER_RESULTS_DIR / "correlation_audit_full-dataset.csv",
-        PAPER_RESULTS_DIR / "correlation_audit_linguistic-dataset.csv",
+        results_dir / "correlation_audit_full-dataset.csv",
+        results_dir / "correlation_audit_linguistic-dataset.csv",
         table_output,
         threshold=0.8,
     )
@@ -76,13 +83,19 @@ def _parser() -> argparse.ArgumentParser:
         description="Regenerate paper figures and the appendix table from aggregate data"
     )
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
+    parser.add_argument(
+        "--results-dir",
+        type=Path,
+        default=PAPER_RESULTS_DIR,
+        help="folder with the aggregate score tables (default: paper/results)",
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> None:
     args = _parser().parse_args(argv)
     try:
-        paths = reproduce(args.output_dir)
+        paths = reproduce(args.output_dir, args.results_dir)
     except (OSError, ValueError) as error:
         raise SystemExit(f"error: {error}") from error
     print(f"Generated {len(paths)} artifacts below {args.output_dir}")

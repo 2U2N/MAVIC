@@ -26,8 +26,8 @@ def test_released_coverage_tables_are_complete_and_equivalent() -> None:
         "audio": 13,
     }
     assert wide.groupby("source_dataset")["n_videos"].unique().apply(list).to_dict() == {
-        "full": [18519],
-        "linguistic": [10331],
+        "full": [18521],
+        "linguistic": [10339],
     }
     expected_long = wide_to_long(wide)
     pd.testing.assert_frame_equal(long, expected_long, check_dtype=False)
@@ -45,10 +45,10 @@ def test_released_key_coverage_values_match_verified_results() -> None:
         0.506, abs=0.0006
     )
     assert scores.loc["largest_bb_people_mean", "openclip_r2"] == pytest.approx(
-        0.761, abs=0.0006
+        0.764, abs=0.0006
     )
     assert scores.loc["nb_hands_sd", "f2llm_r2"] == pytest.approx(
-        0.358, abs=0.0006
+        0.361, abs=0.0006
     )
 
 
@@ -72,7 +72,7 @@ def test_released_audience_scores_have_only_aggregate_results() -> None:
     assert scores["feature"].is_unique
     assert set(scores["demographic_n_donors"]) == {1008, 910}
     assert scores["audience_ols_adjusted_r2"].median() == pytest.approx(
-        0.031, abs=0.0006
+        0.030, abs=0.0006
     )
     assert scores["audience_ols_adjusted_r2"].max() == pytest.approx(
         0.144, abs=0.0006
@@ -84,8 +84,8 @@ def test_sanitized_settings_report_only_cohort_totals_and_model_settings() -> No
     settings = json.loads(path.read_text(encoding="utf-8"))
     serialized = json.dumps(settings).lower()
     assert settings["vocabulary"]["total_probes"] == 133
-    assert settings["video_cohorts"]["full_probing_rows"] == 18519
-    assert settings["video_cohorts"]["linguistic_probing_rows"] == 10331
+    assert settings["video_cohorts"]["full_probing_rows"] == 18521
+    assert settings["video_cohorts"]["linguistic_probing_rows"] == 10339
     assert settings["audience_analysis"]["full_cohort_eligible_donors"] == 1008
     assert settings["audience_analysis"]["linguistic_cohort_eligible_donors"] == 910
     assert "gender_counts" not in serialized

@@ -4,10 +4,10 @@ analysis: linear_representation_probing
 cohorts:
   audio_visual:
     source_cohort: full
-    representation_intersection_videos: 18519
+    representation_intersection_videos: 18521
   linguistic:
     source_cohort: linguistic
-    representation_intersection_videos: 10331
+    representation_intersection_videos: 10339
     inherits_full_cohort_fold_assignment: true
 
 cross_validation:

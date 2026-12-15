@@ -7,7 +7,7 @@ cohorts:
     observed_rows: 18523
   linguistic:
     purpose: Add linguistic probes while reusing the canonical audio/visual set.
-    observed_rows: 10335
+    observed_rows: 10341
 
 row_filter:
   duration_feature: duration_seconds

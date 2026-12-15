@@ -40,14 +40,23 @@ The scripts read from `paper/results/` and write regenerated copies below
 Authorized users with the restricted inputs can run:
 
 ```bash
-mavic select --full-candidates FULL.csv \
-  --linguistic-candidates LINGUISTIC.csv \
+mavic select --full-candidates exports/candidates.csv \
+  --linguistic-candidates exports/candidates_linguistic.csv \
   --config config/mavic-v1-selection.yaml --output-dir selected
 
 mavic probe --full-features selected/decorrelated_df_full-dataset.csv \
   --linguistic-features selected/decorrelated_df_linguistic-dataset.csv \
   --representation NAME=/path/to/representation.npz \
   --output-dir coverage
+```
+
+The appendix table is built from the selection audit with display names from
+the extractor's feature dictionary:
+
+```bash
+python -m paper.analysis.build_correlation_appendix_table \
+  --selection-audit selected/correlation_audit.csv \
+  --feature-dictionary exports/feature_dictionary.csv --output-dir tables
 ```
 
 Reference embedding configuration is recorded in

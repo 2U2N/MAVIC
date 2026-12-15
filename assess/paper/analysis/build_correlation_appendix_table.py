@@ -50,6 +50,48 @@ STRING_COLUMNS = (
     "dropped_feature",
     "dropped_feature_display",
 )
+SELECTION_STAGES = {"audio_visual": FULL_STAGE, "linguistic_additions": LINGUISTIC_STAGE}
+
+
+def split_selection_audit(
+    selection_audit_path: Path,
+    feature_dictionary_path: Path,
+    output_dir: Path,
+) -> tuple[Path, Path]:
+    """Convert `mavic select`'s correlation_audit.csv into the two paper audits.
+
+    Display names come from the extractor's feature_dictionary.csv, which names every
+    candidate, including features that were dropped.
+    """
+    audit = pd.read_csv(selection_audit_path)
+    names = pd.read_csv(feature_dictionary_path)
+    if not {"feature", "display_name"} <= set(names.columns):
+        raise ValueError(
+            f"{feature_dictionary_path}: needs feature and display_name columns"
+        )
+    lookup = dict(zip(names["feature"], names["display_name"]))
+    unknown_stages = sorted(set(audit["selection_stage"]) - set(SELECTION_STAGES))
+    if unknown_stages:
+        raise ValueError(f"unexpected selection stages: {unknown_stages}")
+    for side in ("kept", "dropped"):
+        unnamed = sorted(set(audit[f"{side}_feature"]) - set(lookup))
+        if unnamed:
+            raise ValueError("features without a display name: " + ", ".join(unnamed))
+        audit[f"{side}_feature_display"] = audit[f"{side}_feature"].map(lookup)
+    audit["selection_stage"] = audit["selection_stage"].map(SELECTION_STAGES)
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    paths = (
+        output_dir / "correlation_audit_full-dataset.csv",
+        output_dir / "correlation_audit_linguistic-dataset.csv",
+    )
+    for stage, path in zip((FULL_STAGE, LINGUISTIC_STAGE), paths):
+        audit.loc[audit["selection_stage"] == stage, list(AUDIT_COLUMNS)].to_csv(
+            path, index=False
+        )
+    return paths
+
+
 TABLE_TITLE = (
     "Strongly correlated MAVIC feature groups retained and removed during "
     "probe selection"
@@ -315,12 +357,29 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
+    parser.add_argument(
+        "--selection-audit",
+        type=Path,
+        help="correlation_audit.csv from `mavic select`; replaces --full-audit and "
+        "--linguistic-audit, whose paper-format files are written to --output-dir",
+    )
+    parser.add_argument(
+        "--feature-dictionary",
+        type=Path,
+        help="feature_dictionary.csv from the extractor (required with --selection-audit)",
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> None:
     args = _parser().parse_args(argv)
     try:
+        if args.selection_audit is not None:
+            if args.feature_dictionary is None:
+                raise ValueError("--selection-audit requires --feature-dictionary")
+            args.full_audit, args.linguistic_audit = split_selection_audit(
+                args.selection_audit, args.feature_dictionary, args.output_dir
+            )
         run_generation(
             args.full_audit,
             args.linguistic_audit,

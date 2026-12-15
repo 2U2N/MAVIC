@@ -10,7 +10,10 @@ def circular_mean_std(angles):
     cos_sum = np.sum(np.cos(angles))
     mean_angle = atan2(sin_sum, cos_sum)
     mean_angle = mean_angle if mean_angle >= 0 else mean_angle + 2 * pi
-    angular_deviation = np.sqrt(-2 * np.log(np.sqrt(sin_sum**2 + cos_sum**2) / len(angles)))
+    # Rounding can push the mean resultant length of identical angles slightly above 1,
+    # which made the deviation NaN. Clip it so identical angles give a deviation of 0.
+    resultant = min(np.sqrt(sin_sum**2 + cos_sum**2) / len(angles), 1.0)
+    angular_deviation = np.sqrt(-2 * np.log(resultant))
     return mean_angle, angular_deviation
 
 def circular_volatility(angles):

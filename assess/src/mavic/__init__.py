@@ -6,4 +6,4 @@ from .vocabulary import load_vocabulary
 
 __all__ = ["load_vocabulary"]
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"

@@ -1253,21 +1253,25 @@ def calculate_nb_hands_statistics(keyframe_dir):
 
     # Initialize hand detector here
     hand_detector = initialize_hand_detector()
+    try:
+        for filename in sorted(os.listdir(keyframe_dir)):
+            if filename.lower().endswith('.png'):
+                filepath = os.path.join(keyframe_dir, filename)
+                image = cv2.imread(filepath)
 
-    for filename in sorted(os.listdir(keyframe_dir)):
-        if filename.lower().endswith('.png'): 
-            filepath = os.path.join(keyframe_dir, filename)
-            image = cv2.imread(filepath)
-            
-            # Calculate the result using the passed function and append to the list
-            if image is not None:  # Ensure image is loaded successfully
-                result = hand_number_and_ratio(image, hand_detector=hand_detector) # apply function
-                hand_counts.append(result[0])
-                largest_bbs.append(result[1])
-                bbs_image_ratio.append(result[2])
+                # Calculate the result using the passed function and append to the list
+                if image is not None:  # Ensure image is loaded successfully
+                    result = hand_number_and_ratio(image, hand_detector=hand_detector) # apply function
+                    hand_counts.append(result[0])
+                    largest_bbs.append(result[1])
+                    bbs_image_ratio.append(result[2])
 
-                del image  # Explicitly delete image to free memory
-                gc.collect()  # Trigger garbage collection
+                    del image  # Explicitly delete image to free memory
+                    gc.collect()  # Trigger garbage collection
+    finally:
+        # MediaPipe graphs are not freed by garbage collection; an unclosed detector per
+        # video exhausted memory over a long run.
+        hand_detector.close()
 
     results = [hand_counts, largest_bbs, bbs_image_ratio]
     # Calculate means, standard deviation and volatility as the standard deviation of differences between adjoining results

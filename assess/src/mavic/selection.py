@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -141,17 +142,32 @@ def _read_candidates(path: Path | str) -> pd.DataFrame:
 
 
 def _duration_filter(
-    frame: pd.DataFrame, *, duration_column: str, minimum_duration: float
-) -> pd.DataFrame:
+    frame: pd.DataFrame,
+    *,
+    duration_column: str,
+    minimum_duration: float,
+    cohort: str = "full",
+) -> tuple[pd.DataFrame, dict[str, object]]:
+    """Keep videos longer than the minimum; videos without a duration are excluded."""
     if duration_column not in frame.columns:
         raise ValueError(f"candidate table is missing duration column {duration_column!r}")
     try:
         duration = pd.to_numeric(frame[duration_column], errors="raise")
     except (TypeError, ValueError) as error:
         raise ValueError(f"{duration_column} must be numeric") from error
-    if duration.isna().any() or not np.isfinite(duration.to_numpy(dtype=float)).all():
-        raise ValueError(f"{duration_column} must be complete and finite")
-    return frame.loc[duration > minimum_duration].reset_index(drop=True)
+    present = duration.notna()
+    if not np.isfinite(duration[present].to_numpy(dtype=float)).all():
+        raise ValueError(f"{duration_column} must be finite where present")
+    keep = present & (duration > minimum_duration)
+    audit = {
+        "cohort": cohort,
+        "input_rows": len(frame),
+        "missing_duration": int((~present).sum()),
+        "not_longer_than_minimum": int((present & ~keep).sum()),
+        "retained_rows": int(keep.sum()),
+        "minimum_duration_seconds": minimum_duration,
+    }
+    return frame.loc[keep].reset_index(drop=True), audit
 
 
 def quality_filter(
@@ -213,9 +229,14 @@ def quality_filter(
 
 
 def apply_sd_preference(
-    frame: pd.DataFrame, *, selection_stage: str
+    frame: pd.DataFrame, *, selection_stage: str, threshold: float | None = None
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Remove volatility measures whenever the paired SD measure is available."""
+    """Remove volatility measures whenever the paired SD measure is available.
+
+    MAVIC v1 justifies this rule by every SD/volatility pair exceeding the correlation
+    threshold. When a threshold is given, the audit records whether each pair does, and a
+    warning names any pair that does not.
+    """
     pairs = [
         (feature, counterpart)
         for feature in frame.columns
@@ -234,19 +255,31 @@ def apply_sd_preference(
                 "absolute_correlation": correlation,
             }
         )
-    return (
-        frame.drop(columns=[volatility for volatility, _ in pairs]).copy(),
-        pd.DataFrame(
-            rows,
-            columns=[
-                "selection_stage",
-                "n_rows",
-                "preferred_feature",
-                "removed_feature",
-                "absolute_correlation",
-            ],
-        ),
+    audit = pd.DataFrame(
+        rows,
+        columns=[
+            "selection_stage",
+            "n_rows",
+            "preferred_feature",
+            "removed_feature",
+            "absolute_correlation",
+        ],
     )
+    if threshold is not None:
+        audit["exceeds_threshold"] = audit["absolute_correlation"] > threshold
+        weak = audit.loc[~audit["exceeds_threshold"]]
+        if not weak.empty:
+            pairs_text = ", ".join(
+                f"{row.preferred_feature}/{row.removed_feature} ({row.absolute_correlation:.3f})"
+                for row in weak.itertuples()
+            )
+            warnings.warn(
+                f"{selection_stage}: {len(weak)} SD/volatility pair(s) do not exceed "
+                f"|r| = {threshold:g}, but their volatility features were still removed: "
+                + pairs_text,
+                stacklevel=2,
+            )
+    return frame.drop(columns=[volatility for volatility, _ in pairs]).copy(), audit
 
 
 def reject_correlated(
@@ -334,16 +367,19 @@ def run_selection(
 ) -> dict[str, Path]:
     """Run the two-stage MAVIC selection workflow and write auditable outputs."""
     config = load_selection_config(config_path)
-    full_raw = _duration_filter(
+    full_raw, full_rows = _duration_filter(
         _read_candidates(full_candidates),
         duration_column=config["duration_column"],
         minimum_duration=float(config["minimum_duration_seconds"]),
+        cohort="full",
     )
-    linguistic_raw = _duration_filter(
+    linguistic_raw, linguistic_rows = _duration_filter(
         _read_candidates(linguistic_candidates),
         duration_column=config["duration_column"],
         minimum_duration=float(config["minimum_duration_seconds"]),
+        cohort="linguistic",
     )
+    threshold = float(config["maximum_absolute_correlation"])
     if not set(linguistic_raw[VIDEO_ID_COLUMN]).issubset(set(full_raw[VIDEO_ID_COLUMN])):
         raise ValueError(
             "duration-filtered linguistic video IDs must be a subset of full video IDs"
@@ -359,7 +395,7 @@ def run_selection(
     )
     full_available = list(full_quality.columns)
     full_preferred, full_preference_audit = apply_sd_preference(
-        full_quality, selection_stage="audio_visual"
+        full_quality, selection_stage="audio_visual", threshold=threshold
     )
     full_selected, full_correlation_audit = reject_correlated(
         full_preferred,
@@ -402,7 +438,9 @@ def run_selection(
         raise ValueError("no linguistic feature additions survived quality filtering")
 
     additions_preferred, linguistic_preference_audit = apply_sd_preference(
-        linguistic_quality.loc[:, additions], selection_stage="linguistic_additions"
+        linguistic_quality.loc[:, additions],
+        selection_stage="linguistic_additions",
+        threshold=threshold,
     )
     linguistic_input = pd.concat(
         [
@@ -441,7 +479,9 @@ def run_selection(
         "preference_audit": output / "sd_preference_audit.csv",
         "correlation_audit": output / "correlation_audit.csv",
         "canonical_features": output / "canonical_audio_visual_features.csv",
+        "row_audit": output / "row_filter_audit.csv",
     }
+    _write_csv(pd.DataFrame([full_rows, linguistic_rows]), destinations["row_audit"])
     _write_csv(
         pd.concat(
             [

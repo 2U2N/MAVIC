@@ -4,15 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mavic-feature-extractor"
-version = "1.0.0"
+version = "1.0.1"
 license = "MIT"
 readme = "README.md"
 description = "Measure visual, acoustic and linguistic properties of videos for MAVIC."
 requires-python = ">=3.11,<3.12"
 dependencies = [
  "numpy==1.26.4", "pandas>=2.2,<3", "scipy<1.16", "opencv-contrib-python==4.11.0.86",
- "mediapipe==0.10.21", "scikit-image<0.26", "PyWavelets", "librosa==0.11.0",
- "scenedetect==0.6.6", "spacy==3.8.4", "textdescriptives==2.8.4",
+ "scikit-image<0.26", "PyWavelets", "librosa==0.11.0",
+ "scenedetect==0.6.6", "textdescriptives==2.8.4",
+ # Study versions. Linux aarch64 has no wheels for them; the nearest available releases are used there.
+ "mediapipe==0.10.21; sys_platform != 'linux' or platform_machine != 'aarch64'",
+ "mediapipe==0.10.18; sys_platform == 'linux' and platform_machine == 'aarch64'",
+ "spacy==3.8.4; sys_platform != 'linux' or platform_machine != 'aarch64'",
+ "spacy==3.8.7; sys_platform == 'linux' and platform_machine == 'aarch64'",
  "openai-whisper==20240930", "torch>=2.4,<2.9", "jupyterlab", "ipykernel"
 ]
 [tool.setuptools.package-data]

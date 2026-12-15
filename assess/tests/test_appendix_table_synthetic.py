@@ -118,11 +118,11 @@ def test_synthetic_table_preserves_repeated_relationships_and_word_formats(
 def test_real_aggregate_audits_reproduce_verified_counts() -> None:
     relationships = load_relationships()
     grouped = group_relationships(relationships)
-    assert len(relationships) == 80
+    assert len(relationships) == 79
     assert relationships["dropped_feature"].nunique() == 66
-    assert len(grouped) == 41
+    assert len(grouped) == 40
     assert grouped["selection_stage"].value_counts().to_dict() == {
-        FULL_STAGE: 34,
+        FULL_STAGE: 33,
         LINGUISTIC_STAGE: 7,
     }
 
@@ -142,3 +142,30 @@ def test_invalid_threshold_and_duplicate_pairs_are_rejected(tmp_path: Path) -> N
     invalid.to_csv(full, index=False)
     with pytest.raises(ValueError, match="absolute correlations"):
         load_relationships(full, linguistic)
+
+
+def test_selection_audit_converts_to_paper_audits(tmp_path: Path) -> None:
+    from paper.analysis.build_correlation_appendix_table import split_selection_audit
+
+    pd.DataFrame(
+        {
+            "selection_stage": ["audio_visual", "linguistic_additions"],
+            "n_rows": [100, 50],
+            "kept_feature": ["std_x", "duration_seconds"],
+            "dropped_feature": ["mean_x", "doc_length"],
+            "absolute_correlation": [0.9, 0.95],
+        }
+    ).to_csv(tmp_path / "correlation_audit.csv", index=False)
+    pd.DataFrame(
+        {
+            "feature": ["std_x", "mean_x", "duration_seconds", "doc_length"],
+            "display_name": ["SD of X", "Mean X", "Duration in Seconds", "Total Number of Tokens"],
+        }
+    ).to_csv(tmp_path / "dictionary.csv", index=False)
+    full, linguistic = split_selection_audit(
+        tmp_path / "correlation_audit.csv", tmp_path / "dictionary.csv", tmp_path / "out"
+    )
+    full_frame = pd.read_csv(full)
+    assert full_frame["selection_stage"].tolist() == ["canonical_full_dataset"]
+    assert full_frame["dropped_feature_display"].tolist() == ["Mean X"]
+    assert pd.read_csv(linguistic)["kept_feature_display"].tolist() == ["Duration in Seconds"]

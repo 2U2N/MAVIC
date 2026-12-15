@@ -17,15 +17,44 @@ def install_models(names):
         url = f"https://github.com/explosion/spacy-models/releases/download/{name}-3.8.0/{filename}"
         subprocess.run([sys.executable, "-m", "pip", "install", url], check=True)
 
-@lru_cache(maxsize=1)
-def pipeline(name):
+GROUPS = ("quality","descriptive_stats","readability","pos_proportions","dependency_distance")
+_active = {"name": None, "extensions": None}
+
+@lru_cache(maxsize=None)  # keep every language's spaCy model loaded
+def _model(name):
     import spacy
-    import textdescriptives
     if metadata.version(name) != "3.8.0":
         raise ValueError(f"Expected {name} version 3.8.0")
-    nlp = spacy.load(name)
-    for group in ("quality","descriptive_stats","readability","pos_proportions","dependency_distance"):
+    return spacy.load(name)
+
+def _extension_tables():
+    from spacy.tokens.underscore import Underscore
+    return Underscore.doc_extensions, Underscore.span_extensions, Underscore.token_extensions
+
+def pipeline(name):
+    """The spaCy model `name` with the TextDescriptives components added.
+
+    TextDescriptives registers its Doc, Span and Token extensions once per process, bound to the
+    components of the first pipeline that adds them. Several languages in one process would then
+    use the first language's settings: a Korean text after an English one fails in the syllable
+    counter, and an English text after a Korean one gets no syllable-based measures. So when the
+    language changes, the previous components and their extensions are removed and rebuilt here.
+    """
+    import textdescriptives  # registers the component factories
+    nlp = _model(name)
+    if _active["name"] == name:
+        return nlp
+    if _active["name"] is not None:
+        previous = _model(_active["name"])
+        for group in GROUPS:
+            previous.remove_pipe(f"textdescriptives/{group}")
+        for table, names in zip(_extension_tables(), _active["extensions"]):
+            for key in names:
+                table.pop(key, None)
+    before = [set(table) for table in _extension_tables()]
+    for group in GROUPS:
         nlp.add_pipe(f"textdescriptives/{group}")
+    _active.update(name=name, extensions=[set(table) - old for table, old in zip(_extension_tables(), before)])
     return nlp
 
 def measure(transcription, duration, names):
@@ -39,6 +68,8 @@ def measure(transcription, duration, names):
         return {}, {"reason":f"No selected pipeline for {lang}"}
     doc = pipeline(name)(item["text"])
     result = textdescriptives.extract_df(doc, include_text=False).iloc[0].to_dict()
-    count = sum(not (t.is_space or t.is_punct) for t in doc)
-    result["words_per_minute"] = 60 * count / duration if duration > 0 else None
-    return result, {"pipeline":name,"word_count":count}
+    # As in the study: transcript length (TextDescriptives doc_length, all spaCy tokens)
+    # per minute of the exported duration.
+    count = len(doc)
+    result["words_per_minute"] = 60 * count / duration if duration else None
+    return result, {"pipeline":name,"doc_length":count}

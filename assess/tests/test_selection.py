@@ -145,3 +145,46 @@ def test_selection_rejects_changed_shared_measurements(tmp_path) -> None:
     )
     with pytest.raises(ValueError, match="differs"):
         run_selection(full_path, ling_path, config_path, tmp_path / "out")
+
+
+def test_missing_durations_are_excluded_and_audited() -> None:
+    from mavic.selection import _duration_filter
+
+    frame = pd.DataFrame(
+        {"video_id": ["a", "b", "c", "d"], "duration_seconds": [31.0, np.nan, 30.0, 400.0]}
+    )
+    kept, audit = _duration_filter(
+        frame, duration_column="duration_seconds", minimum_duration=30.0
+    )
+    assert kept["video_id"].tolist() == ["a", "d"]
+    assert audit["missing_duration"] == 1
+    assert audit["not_longer_than_minimum"] == 1
+    assert audit["retained_rows"] == 2
+    with pytest.raises(ValueError, match="finite"):
+        _duration_filter(
+            frame.assign(duration_seconds=[31.0, np.inf, 40.0, 50.0]),
+            duration_column="duration_seconds",
+            minimum_duration=30.0,
+        )
+
+
+def test_sd_preference_flags_pairs_below_threshold() -> None:
+    from mavic.selection import apply_sd_preference
+
+    rng = np.random.default_rng(3)
+    base = rng.normal(size=200)
+    frame = pd.DataFrame(
+        {
+            "std_a": base,
+            "volatility_a": base + rng.normal(scale=0.05, size=200),
+            "std_b": rng.normal(size=200),
+            "volatility_b": rng.normal(size=200),
+        }
+    )
+    with pytest.warns(UserWarning, match="std_b/volatility_b"):
+        reduced, audit = apply_sd_preference(frame, selection_stage="s", threshold=0.8)
+    assert list(reduced) == ["std_a", "std_b"]
+    assert audit.set_index("removed_feature")["exceeds_threshold"].to_dict() == {
+        "volatility_a": True,
+        "volatility_b": False,
+    }

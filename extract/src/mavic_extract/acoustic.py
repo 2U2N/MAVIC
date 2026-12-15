@@ -110,9 +110,10 @@ def analyze_audio_segments(video_path, audio_path, segment_length=10):
 
 
 def calculate_volatility(values):
+    # Undefined with fewer than two segments. Constant values have a volatility of 0,
+    # not NaN.
     differences = np.diff(values)
-    volatility = np.std(differences) if not (len(differences) == 0 or np.all(differences == 0)) else np.nan
-    return volatility
+    return np.std(differences) if len(differences) else np.nan
 
 def aggregate_features(features_list):
     aggregated_features = {}
