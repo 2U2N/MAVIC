@@ -18,7 +18,7 @@ cross_validation:
 
 estimator:
   implementation: sklearn.linear_model.RidgeCV
-  scikit_learn_version: 1.9.0
+  scikit_learn_version: 1.10.0
   standardize_embedding_dimensions_on_outer_training_fold: true
   alpha_per_target: true
   alphas:
