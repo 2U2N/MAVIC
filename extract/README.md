@@ -14,8 +14,6 @@ python -m pip install --build-constraint build-constraints.txt -e .
 python -m jupyter lab
 ```
 
-On Linux aarch64 (for example NVIDIA DGX Spark), mediapipe 0.10.21 and spaCy 3.8.4 have no wheels; the installation uses mediapipe 0.10.18 and spaCy 3.8.7 there.
-
 On Windows create the environment with `py -3.11 -m venv .venv` and activate it with `.venv\Scripts\activate` in Command Prompt. The utilized version of Whisper needs a setuptools release that includes pkg_resources when building its package. The build constraint supplies it.
 
 1.  Open **notebooks/00_start_here.ipynb**. Leave the example settings in place for the first run to generate local clips. Set `duration_source = "metadata"` to export the duration YouTube reports in yt-dlp `.info.json` sidecars, as in the MAVIC study, instead of the measured file duration.

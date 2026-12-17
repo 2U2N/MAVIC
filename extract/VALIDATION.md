@@ -14,7 +14,7 @@ After this validation the transcription checkpoint was changed from Whisper larg
 
 ## Version 1.0.1
 
-Version 1.0.1 was validated by recomputing the study from the original corpus of 20,180 sampled videos on an NVIDIA DGX Spark (aarch64, Python 3.11, mediapipe 0.10.18, spaCy 3.8.7, since the pinned versions have no aarch64 wheels). Download, language screening and transcription were not repeated: the study transcripts were imported with `import_transcripts`. All other stages, the feature selection, the probing of the three reference representations and the donor analysis were rerun with this release.
+Version 1.0.1 was validated by recomputing the study from the original corpus of 20,180 sampled videos on an NVIDIA DGX Spark (aarch64, Python 3.11, with the pinned mediapipe 0.10.18 and spaCy 3.8.7). Download, language screening and transcription were not repeated: the study transcripts were imported with `import_transcripts`. All other stages, the feature selection, the probing of the three reference representations and the donor analysis were rerun with this release.
 
 - The selection reproduced the 133-feature MAVIC v1 vocabulary exactly. All 72 SD and volatility pairs exceed |r| = .80 (minimum .831).
 - Acoustic measures matched the study to about four significant digits. Appearance and motion measures differ slightly because frames are now decoded losslessly.
