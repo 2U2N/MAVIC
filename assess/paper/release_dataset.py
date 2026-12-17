@@ -128,7 +128,6 @@ def main(argv: list[str] | None = None) -> None:
     ids = sorted(ids)
 
     output.mkdir(parents=True, exist_ok=True)
-    (output / "embeddings").mkdir()
     files = []
     for name, frame in tables.items():
         frame = frame.sort_values("video_id", kind="mergesort").reset_index(drop=True)
@@ -137,20 +136,22 @@ def main(argv: list[str] | None = None) -> None:
     dictionary = pd.read_csv(args.exports / DICTIONARY)
     dictionary.to_csv(output / DICTIONARY, index=False)
     files.append(output / DICTIONARY)
-    shapes = {}
+    shapes, name_of = {}, {}
     for representation in representations:
         video_ids = np.asarray(representation.video_ids.tolist(), dtype=np.str_)
         order = np.argsort(video_ids, kind="stable")
-        target = output / "embeddings" / f"{representation.name.lower()}.npz"
+        # Flat file names, because Zenodo records have no folders.
+        target = output / f"embeddings_{representation.name.lower()}.npz"
         np.savez_compressed(target, video_ids=video_ids[order],
                             embeddings=np.asarray(representation.embeddings, dtype=np.float32)[order])
         shapes[representation.name] = representation.embeddings.shape
+        name_of[target.name] = representation.name
         files.append(target)
 
     rows = [f"| `{path.relative_to(output).as_posix()}` | "
             + (DESCRIPTIONS.get(path.name)
                or "{} embeddings, {:,} videos × {:,} dimensions".format(
-                   path.stem, *shapes[[n for n in shapes if n.lower() == path.stem][0]]))
+                   name_of[path.name], *shapes[name_of[path.name]]))
             + " |" for path in files]
     card = CARD.format(n_videos=len(ids), file_rows="\n".join(rows))
     (output / "README.md").write_text(card, encoding="utf-8")
@@ -165,7 +166,7 @@ def main(argv: list[str] | None = None) -> None:
     for name in tables:
         print(f"  {name}: {len(tables[name])} rows")
     for name, shape in shapes.items():
-        print(f"  embeddings/{name.lower()}.npz: {shape[0]} x {shape[1]}")
+        print(f"  embeddings_{name.lower()}.npz: {shape[0]} x {shape[1]}")
     if "missing.csv" in tables:
         # Reasons come from extraction logs; check that none names a local path.
         print("  reasons in missing.csv:")

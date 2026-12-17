@@ -52,9 +52,9 @@ mavic select --full-candidates mavic-dataset/candidates.csv \
 
 mavic probe --full-features refit/selected/decorrelated_df_full-dataset.csv \
   --linguistic-features refit/selected/decorrelated_df_linguistic-dataset.csv \
-  --representation OpenCLIP=mavic-dataset/embeddings/openclip.npz \
-  --representation LCO=mavic-dataset/embeddings/lco.npz \
-  --representation F2LLM=mavic-dataset/embeddings/f2llm.npz \
+  --representation OpenCLIP=mavic-dataset/embeddings_openclip.npz \
+  --representation LCO=mavic-dataset/embeddings_lco.npz \
+  --representation F2LLM=mavic-dataset/embeddings_f2llm.npz \
   --output-dir refit/coverage
 ```
 
