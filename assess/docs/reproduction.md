@@ -61,8 +61,8 @@ mavic probe --full-features refit/selected/decorrelated_df_full-dataset.csv \
 `refit/coverage/coverage_scores_long.csv` then matches
 `paper/results/coverage_scores_long.csv`. The selection reproduces the 133
 features of `mavic_v1.csv`, and the probing cohorts contain 18,521 and 10,339
-videos. Fold assignment depends on the sorted video identifiers; the dataset's
-identifiers keep the order used in the study, so the folds are identical.
+videos. Fold assignment depends on the sorted video IDs; the dataset uses the
+study's YouTube video IDs, so the folds are identical.
 
 ## Full-data input sequence
 
