@@ -1,0 +1,56 @@
+{
+  "upload_type": "software",
+  "title": "MAVIC: Multimodal Assessment Vocabulary for Interpretability and Coverage",
+  "version": "1.0.1",
+  "description": "<p>Code for measuring 133 named visual, audio and linguistic video features and for assessing how well each can be predicted from a video representation (coverage profiles). Contains the feature extractor, the assessment toolkit with feature selection, linear probing and three reference representation pipelines (OpenCLIP, LCO, F2LLM), the study's analysis scripts, and the aggregate results and figures.</p>",
+  "creators": [
+    {
+      "name": "Wegmann, David",
+      "affiliation": "DATALAB – Center for Digital Social Research, Aarhus University",
+      "orcid": "0000-0002-7372-9850"
+    },
+    {
+      "name": "Olesen, Marcus",
+      "affiliation": "DATALAB – Center for Digital Social Research, Aarhus University"
+    },
+    {
+      "name": "Nielbo, Kristoffer Laigaard",
+      "affiliation": "Center for Humanities Computing, Aarhus University",
+      "orcid": "0000-0002-5116-5070"
+    },
+    {
+      "name": "Bechmann, Anja",
+      "affiliation": "DATALAB – Center for Digital Social Research, Aarhus University",
+      "orcid": "0000-0002-5588-5155"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "representation learning",
+    "probing",
+    "multimodal",
+    "computational communication research",
+    "YouTube"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://osf.io/preprints/socarxiv/nvzhy",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.DATASET-DOI",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/AU-DATALAB/Youtube-Video-Sampling-And-Download-Pipeline",
+      "relation": "requires",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ]
+}

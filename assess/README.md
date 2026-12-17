@@ -18,11 +18,14 @@ needed to regenerate the manuscript figures.
 - identifier-free aggregate paper results, analysis scripts, tables, and final
   figures.
 
-Raw videos, row-level MAVIC measurements, embeddings, donor metadata, video
-identifiers, manuscripts, and notebooks are not distributed. Consequently,
-this folder supports code audit, synthetic end-to-end verification, and
-aggregate-figure reproduction. Complete numerical regeneration requires the
-restricted research inputs.
+The video-level candidate features and the three reference embeddings of
+the study corpus are released as a separate Zenodo dataset
+([DOI 10.5281/zenodo.DATASET-DOI](https://doi.org/10.5281/zenodo.DATASET-DOI)).
+With it, the feature selection and every coverage score can be recomputed; see
+[`docs/reproduction.md`](docs/reproduction.md). Videos, video metadata,
+transcripts and donor data are not distributed. The donor-level audience
+analysis therefore runs only on the restricted inputs; its aggregate results
+are in `paper/results/`.
 
 ## Installation
 
