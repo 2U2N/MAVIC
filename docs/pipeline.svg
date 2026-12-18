@@ -156,7 +156,8 @@
 <rect x="846.5" y="850.5" width="5" height="45.0" fill="#7a7a7a"/>
 <text x="998" y="868" text-anchor="middle" class="dt">F2LLM-v2-4B (2,560-d)</text>
 <text x="998" y="884" text-anchor="middle" class="dn">title, description, categories, tags</text>
-<path class="ln" d="M1175,182 L1175,700 L995,700 L995,718" marker-end="url(#arr)"/>
+<path class="ln" d="M1010,204 L1178,204 L1178,700 L995,700 L995,718" marker-end="url(#arr)"/>
+<circle cx="1010" cy="204" r="2.6" fill="#555555"/>
 <rect class="mod" x="435" y="800" width="330" height="104"/>
 <rect x="731" y="800" width="34" height="18" fill="#202020"/>
 <text x="748" y="813" text-anchor="middle" class="badge">M11</text>
@@ -170,7 +171,7 @@
 <text x="835" y="931" class="tag">ZENODO DATASET</text>
 <text x="995.0" y="946" text-anchor="middle" class="dt">Embeddings</text>
 <text x="995.0" y="960" text-anchor="middle" class="dn">3 pipelines × 18,521 videos</text>
-<path class="ln" d="M1145,904 L1145,918" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+<path class="ln" d="M995,904 L995,918" marker-end="url(#arr)"/>
 <rect class="drel" x="435" y="920" width="330" height="62"/>
 <text x="440" y="931" class="tag">IN THIS REPOSITORY</text>
 <text x="600.0" y="946" text-anchor="middle" class="dt">Coverage scores</text>

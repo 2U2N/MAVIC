@@ -152,7 +152,8 @@ sub(746, "OpenCLIP ViT-B-32 (512-d)", "16 frames across the whole video", ("vi",
 sub(798, "LCO-Embedding-Omni-7B (3,584-d)", "central 16 s, video and audio", ("vi","au"))
 sub(850, "F2LLM-v2-4B (2,560-d)", "title, description, categories, tags", ("md",))
 # videos -> M10 along right margin
-arrow([(1175, 182), (1175, 700), (995, 700), (995, 718)])
+arrow([(1010, 204), (1178, 204), (1178, 700), (995, 700), (995, 718)])
+a('<circle cx="1010" cy="204" r="2.6" fill="#555555"/>')
 
 module(435, 800, 330, 104, "M11", ["Linear probing  (mavic probe)",
     "ridge regression per feature, 5 folds,",
@@ -161,7 +162,7 @@ module(435, 800, 330, 104, "M11", ["Linear probing  (mavic probe)",
 arrow([(370, 852), (433, 852)])
 arrow([(828, 852), (767, 852)])
 data(830, 920, 330, 62, ["Embeddings", "3 pipelines × 18,521 videos"], "zenodo")
-arrow([(1145, 904), (1145, 918)], dashed=True)
+arrow([(995, 904), (995, 918)])
 data(435, 920, 330, 62, ["Coverage scores", "133 features × 3 pipelines"], "repo")
 arrow([(600, 904), (600, 918)])
 data(40, 920, 330, 62, ["MAVIC v1 vocabulary", "133 feature definitions"], "repo")
