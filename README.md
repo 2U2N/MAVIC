@@ -68,6 +68,7 @@ M3–M5 on CPU, M6 and M10 on its GPU.
 | --- | --- | --- |
 | Code (M2–M13), tests, notebooks, configurations | This repository, archived on [Zenodo](https://doi.org/10.5281/zenodo.24113207) | MIT |
 | MAVIC v1 vocabulary, feature dictionary, coverage scores (133 features × 3 representations), demographic adjusted R², selection audits, figures | This repository: [`assess/src/mavic/data/mavic_v1.csv`](assess/src/mavic/data/mavic_v1.csv), [`extract/src/mavic_extract/data/registry.csv`](extract/src/mavic_extract/data/registry.csv), [`assess/paper/results/`](assess/paper/results), [`assess/paper/figures/`](assess/paper/figures) | CC BY 4.0 |
+| Literature review behind the candidate features: 30 publications, 434 coded mentions of video characteristics | This repository: [`docs/literature-review/`](docs/literature-review) | CC BY 4.0 |
 | Video-level candidate features (20,180 videos × 271 features) and the OpenCLIP, LCO and F2LLM embeddings of the same videos (F2LLM: 20,178), identified by YouTube video ID | Zenodo dataset, [DOI 10.5281/zenodo.DATASET-DOI](https://doi.org/10.5281/zenodo.DATASET-DOI) | CC BY 4.0 |
 | Donated watch histories, donor demographics, video files, video metadata, transcripts, and any link between donors and videos | Not shared, for reasons of participant privacy and copyright | — |
 
@@ -92,8 +93,9 @@ See [`CITATION.cff`](CITATION.cff). The code is released under the
 [MIT licence](LICENSE). The non-code material in this repository is released
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the aggregate
 results in `assess/paper/results`, the figures in `assess/paper/figures` and
-`docs/`, the vocabulary table `assess/src/mavic/data/mavic_v1.csv`, and the
-feature dictionary `extract/src/mavic_extract/data/registry.csv`. Third-party
+`docs/`, the vocabulary table `assess/src/mavic/data/mavic_v1.csv`, the
+feature dictionary `extract/src/mavic_extract/data/registry.csv`, and the
+literature review in `docs/literature-review/`. Third-party
 models keep their own terms; see [`extract/MODELS.md`](extract/MODELS.md).
 
 Contact: David Wegmann, DATALAB, Aarhus University.

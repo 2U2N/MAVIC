@@ -57,6 +57,8 @@ analysis on the study corpus (see [`extract/VALIDATION.md`](extract/VALIDATION.m
   results folder.
 - Pipeline figure and module table in the README; refitting instructions for
   the Zenodo dataset in `assess/docs/reproduction.md`.
+- The literature review behind the candidate features (30 publications, 434
+  coded mentions) in `docs/literature-review/`, as CSV and spreadsheet.
 - Tests: extraction 14 (9 new), assessment 130 (3 new).
 
 ### Results
