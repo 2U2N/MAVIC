@@ -112,7 +112,9 @@ def main(argv: list[str] | None = None) -> None:
     if output.exists() and any(output.iterdir()):
         parser.error(f"{output} is not empty")
 
-    tables = {name: pd.read_csv(args.exports / name, dtype={"video_id": str})
+    # round_trip keeps every value exactly as exported.
+    tables = {name: pd.read_csv(args.exports / name, dtype={"video_id": str},
+                                float_precision="round_trip")
               for name in TABLES if (args.exports / name).is_file()}
     for name in ("candidates.csv", "candidates_linguistic.csv"):
         if name not in tables:
