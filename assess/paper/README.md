@@ -21,7 +21,7 @@ the verified submission artifacts unchanged.
 
 The feature selection and the coverage scores can be recomputed from the
 video-level features and embeddings in the Zenodo dataset
-([DOI 10.5281/zenodo.DATASET-DOI](https://doi.org/10.5281/zenodo.DATASET-DOI));
+([DOI 10.5281/zenodo.25380209](https://doi.org/10.5281/zenodo.25380209));
 see `../docs/reproduction.md`. The donor-level analysis code is included for
 inspection and synthetic tests; running it requires the donor demographics and
 watch events, which are not distributed. Neither this folder nor the dataset

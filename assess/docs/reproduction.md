@@ -41,7 +41,7 @@ The scripts read from `paper/results/` and write regenerated copies below
 ## Refitting from the released dataset
 
 Download the dataset from Zenodo
-([DOI 10.5281/zenodo.DATASET-DOI](https://doi.org/10.5281/zenodo.DATASET-DOI))
+([DOI 10.5281/zenodo.25380209](https://doi.org/10.5281/zenodo.25380209))
 into `mavic-dataset/` and check it with `shasum -a 256 -c SHA256SUMS` in that
 folder. From the `assess/` folder, with the package installed:
 

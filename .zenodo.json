@@ -41,7 +41,7 @@
       "scheme": "url"
     },
     {
-      "identifier": "10.5281/zenodo.DATASET-DOI",
+      "identifier": "10.5281/zenodo.25380209",
       "relation": "isSupplementedBy",
       "resource_type": "dataset",
       "scheme": "doi"

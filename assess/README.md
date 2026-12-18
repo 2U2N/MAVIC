@@ -20,7 +20,7 @@ needed to regenerate the manuscript figures.
 
 The video-level candidate features and the three reference embeddings of
 the study corpus are released as a separate Zenodo dataset
-([DOI 10.5281/zenodo.DATASET-DOI](https://doi.org/10.5281/zenodo.DATASET-DOI)).
+([DOI 10.5281/zenodo.25380209](https://doi.org/10.5281/zenodo.25380209)).
 With it, the feature selection and every coverage score can be recomputed; see
 [`docs/reproduction.md`](docs/reproduction.md). Videos, video metadata,
 transcripts and donor data are not distributed. The donor-level audience
